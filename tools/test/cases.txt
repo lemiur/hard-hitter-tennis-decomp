@@ -1,0 +1,480 @@
+# Mistakes that both comparisons must report. tools/plant.c reads this: each case changes one file of tools/test/src.
+#   case NAME / file FILE.c / want the line that must appear (its beginning, spaces don't matter) / change TEXT / to TEXT
+# With "note LABEL TEXT" for "want", the code is still right, and only the form of the source isn't the original's: match -ll
+# must say so in a line with this label (structure or prototype) and text. With LABEL in capitals (VALUE or ORDER), TEXT
+# is the beginning of the rest of the line, as for "want".
+# "gate" for "want" is for mistakes that only compare.py reports: no function differs, but the constants of the file do.
+# "change" replaces the first place the text occurs, "all" every one. \n is a line break.
+
+case two case arms swapped
+file utl/utl.c
+want DIFFERS utl/utl.c utl_GetTim2Bpp
+change bpp = 32;
+to bpp = @;
+change bpp = 4;
+to bpp = 32;
+change bpp = @;
+to bpp = 4;
+
+case case labels swapped (same code, other table)
+file utl/utl.c
+want DIFFERS utl/utl.c utl_GetTim2Bpp
+change case 4:
+to case @:
+change case 5:
+to case 4:
+change case @:
+to case 5:
+
+case one case moved to the other arm
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_IsMaleFaceChara
+change case 7:\n    case 16:
+to case 16:\n    case 7:
+change case 8:\n
+to case 8:\n        return 1;\n
+
+case case 7 dropped into the default arm
+file kanji/prtkanji.c
+want DIFFERS kanji/prtkanji.c kanji_TokenLen
+change         case 7:\n
+to 
+
+case case 17 became 18
+file kanji/prtkanji.c
+want DIFFERS kanji/prtkanji.c kanji_TokenLen
+change case 17:
+to case 18:
+
+case last letter of a .rodata string
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_SetPtypeSprite
+change pt_lay.lbn
+to pt_lay.lbm
+
+case last letter of a .sdata string
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_SetPtypeSprite
+change pt_lay0
+to pt_lay1
+
+case string one letter longer
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_ReadPlWear
+change "we%02d"
+to "we%02dx"
+
+case string one letter shorter
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_ReadPlWear
+change "we%02d"
+to "we%02"
+
+case empty string became a space
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_ReadPlWear
+change Tex("", str
+to Tex(" ", str
+
+case Japanese string, one character
+file memcard/mcmain.c
+want DIFFERS memcard/mcmain.c _MCerror
+change 【MC】
+to 【MD】
+
+case Japanese string, bracket
+file memcard/mcmain.c
+want DIFFERS memcard/mcmain.c _MCerror
+change 】
+to 」
+
+case wrong global, same type
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_SetPtypeSprite
+change ptype_sprdata
+to name_sprdata
+
+case global off by one element
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_SetPtypeSprite
+change ptype_sprdata
+to ptype_sprdata + 1
+
+case wrong callee
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_SetPtypeSprite
+change game_SetupSprite(
+to game_EraseSprite(
+
+case wrong static function
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change ai_ScoreSvPlyrStandPos(ai) *
+to ai_ScoreSvPlyrShotSafety(ai) *
+
+case wrong .lit4 float (0.1 to 0.2)
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change ai_ScoreSvPlyrShotSafety(ai) * 0.1f
+to ai_ScoreSvPlyrShotSafety(ai) * 0.2f
+
+case float off by one unit in the last place
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change 5.2f
+to 5.2000003f
+
+case float made with lui (10 to 12)
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change conc * 10.0f
+to conc * 12.0f
+
+case wrong static table inside the function
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change s += second_bonus[
+to s += doubles_bonus[
+
+case wrong file static table
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change / 100.0f;\n                ai->tgt_x = d + 2
+to / 100.0f;\n                ai->tgt_x = d + 2
+change RND(ai_rnd_level[ai->level]
+to RND(((int *) ai_pow_level)[ai->level]
+
+case wrong branch in a long body
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change             } else {\n                d = RND((int) ((9 - ai->level) / 9.0f * 200.0f)
+to             }\n            {\n                d = RND((int) ((9 - ai->level) / 9.0f * 200.0f)
+
+case condition reversed
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change ai->alg_no < 0) {
+to ai->alg_no >= 0) {
+
+case unused local added
+file game/game_mnu.c
+want DIFFERS game/game_mnu.c game_SetPtypeSprite
+change     int gid;\n
+to     int gid;\n    int pad[4];\n
+
+case table entry in a static inside the function
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change     static int second_bonus[9][16] = {{
+to     static int second_bonus[9][16] = {{7
+
+case static inside the function too long
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change     static int score_court[5]
+to     static int score_court[6]
+
+case static inside the function left empty
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change     static int score_court[5] =
+to     static int score_court[5]; static int unused[5] =
+
+case float in a file static
+file ai/ai_sv.c
+want DECLARE ai/ai_sv.c x_side
+change x_side = 4.115f - 0.7f
+to x_side = 3.415f
+
+case static that is missing
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+change s += score_court[
+to s += second_bonus[0][
+change     static int score_court[5] =
+to     int score_court[5] =
+
+case table entry in a static
+file ai/ai_sv.c
+want DECLARE ai/ai_sv.c ai_rnd_level
+change ai_rnd_level[9] = {
+to ai_rnd_level[9] = {7
+
+case string in a static table
+file game/game_mnu.c
+want DECLARE game/game_mnu.c nation_name
+change "BEL"
+to "BEM"
+
+case static table too short
+file game/game_mnu.c
+want DECLARE game/game_mnu.c nation_name
+change nation_name[37]
+to nation_name[38]
+
+case static of cam.c replaced by the global of that name
+file cam/cam.c
+want DIFFERS cam/cam.c CAM_TermMdul
+change static int cam_num;\n
+to extern int cam_num[10];\n#define cam_num cam_num[0]\n
+
+case own static in place of another file's global
+file game/game_lcl.c
+want DIFFERS game/game_lcl.c game_ChkChargeDispSw
+change #include "common.h"\n
+to #include "common.h"\n\nstatic Ipt IPT_pad[4];\n
+
+case global made static at home
+file game/game_trn.c
+want DECLARE game/game_trn.c cam_num
+change int cam_num[10]
+to static int cam_num[10]
+
+case second definition of another file's global
+file game/game_lcl.c
+want DECLARE game/game_lcl.c IPT_pad
+change #include "common.h"\n
+to #include "common.h"\n\nIpt IPT_pad[4];\n
+
+case static table in the wrong function
+file ai/ai_sv.c
+want DIFFERS ai/ai_sv.c ai_AlgSvRightSlice
+all second_bonus
+to second_bonux
+
+case size of an uninitialised static inside the function
+file game/game_lcl.c
+want DIFFERS game/game_lcl.c game_MakeIcon
+change static char str[256]
+to static char str[257]
+
+case static of cam.c defined without static
+file cam/cam.c
+want DIFFERS cam/cam.c CAM_TermMdul
+change static int cam_num;
+to int cam_num;
+
+case file static without static, no global of that name
+file game/game_mnu.c
+want DECLARE game/game_mnu.c nation_name
+change static char *nation_name
+to char *nation_name
+
+case function without static
+file memcard/mcmain.c
+want DECLARE memcard/mcmain.c _MCerror
+change static void _MCerror
+to void _MCerror
+case double constant, last place
+file ai/ai_ntdb.c
+want DIFFERS ai/ai_ntdb.c ai_AlgNtDblsTarget
+change 6.4f + 1.0 - opp_z
+to 6.4f + 1.000000000000001 - opp_z
+
+case double constant built from another float
+file ai/ai_ntdb.c
+want DIFFERS ai/ai_ntdb.c ai_AlgNtDblsTarget
+change (6.4f + 1.0)
+to (6.5f + 1.0)
+
+case double made with lui
+file ai/ai_ntdb.c
+want DIFFERS ai/ai_ntdb.c ai_AlgNtDblsTarget
+change  * 20.0
+to  * 21.0
+
+case unused static left out (same code)
+file ai/ai_ntdb.c
+want DIFFERS ai/ai_ntdb.c ai_AlgNtDblsTarget
+change     static char *alg_name = "NT_DBLS_TARGET";\n
+to 
+
+case unused static with another string (same code)
+file ai/ai_ntdb.c
+want DIFFERS ai/ai_ntdb.c ai_AlgNtDblsTarget
+change "NT_DBLS_TARGET"
+to "NT_DBLS_TARGEU"
+
+case small static: element 0 for element 1
+file utl/utl.c
+want DIFFERS utl/utl.c UTL_ChangeTexClumpOne
+change tbl[1] = 
+to tbl[0] = 
+
+case small static: element 1 for element 0
+file utl/utl.c
+want DIFFERS utl/utl.c UTL_ChangeTexClumpOne
+change tbl[0] = 
+to tbl[1] = 
+
+case small static: past its end, on the next variable, for element 0
+file utl/utl.c
+want DIFFERS utl/utl.c UTL_ChangeTexClumpOne
+change tbl[0] = 
+to tbl[2] = 
+
+case small static: past its end, on the next variable, for element 1
+file utl/utl.c
+want DIFFERS utl/utl.c UTL_ChangeTexClumpOne
+change tbl[1] = 
+to tbl[2] = 
+
+case small static: two past its end for element 1
+file utl/utl.c
+want DIFFERS utl/utl.c UTL_ChangeTexClumpOne
+change tbl[1] = 
+to tbl[3] = 
+
+case small static: before its start, on the variable before
+file utl/utl.c
+want DIFFERS utl/utl.c UTL_ChangeTexClumpOne
+change tbl[1] = 
+to tbl[-1] = 
+
+case small static: another static of the file
+file utl/utl.c
+want DIFFERS utl/utl.c UTL_ChangeTexClumpOne
+change tbl[0] = old_name
+to utl_capture_no = (int) old_name
+change void UTL_ChangeTexClumpOne(
+to static int utl_capture_no;\n\nvoid UTL_ChangeTexClumpOne(
+
+case value below the declaration
+file sound/sound.c
+note structure i gets a value in the declaration
+change int i = 0;\n
+to int i;\n\n    i = 0;\n
+
+case for with only a condition where the original has while
+file sound/sound.c
+note structure a `while`
+change while (Sound_IsCdReading() && i < 10000)
+to for (; Sound_IsCdReading() && i < 10000;)
+
+case a prototype that the original did not have
+file sound/sound.c
+note prototype a call without a prototype
+change #define sound_ExecDelay sound_ExecDelay_with_prototype
+to //
+change #undef sound_ExecDelay
+to 
+
+case while (1) where the original has for (;;)
+file anm/skinanim.c
+note structure `for (;;)`
+change for (;;)
+to while (1)
+
+case declaration at the top, not in the loop
+file anm/skinanim.c
+note structure a declaration in this nested block
+change \n    for (;;) {\n        RpSkinAnim *skinanim;\n
+to     RpSkinAnim *skinanim;\n\n    for (;;) {\n
+
+case else where the original returned early
+file game/game_tbl.c
+note structure no `else` around it
+change         return;\n    }\n    game->plyr[1].chara_no = 5;\n    game->cort.type = 2;\n
+to     } else {\n        game->plyr[1].chara_no = 5;\n        game->cort.type = 2;\n    }\n
+
+case else if where the if stands alone
+file score/score.c
+note structure not `} else if`
+change         } else {\n            if (score->game_cnt[cur_set][get_team] < 6
+to         } else if (score->game_cnt[cur_set][get_team] < 6
+change + 2) {\n                return 1;\n            }\n        }
+to + 2) {\n                return 1;\n        }
+
+case if after a return where the original has else if
+file score/score.c
+note structure the `if` after it is probably an `} else if (...)`
+change     } else if (c0 > c1) {
+to     }\n    if (c0 > c1) {
+
+case while where the original has for
+file tsk/tsk.c
+note structure a `for` with `i++` as its step and `i = 0` in its head
+change for (i = 0; i < 64; i++) {
+to i = 0;\n    while (i < 64) {
+change             num++;\n        }\n
+to             num++;\n        }\n        i++;\n
+
+case first part of a for before it
+file tsk/tsk.c
+note structure `i = 0` is in the head of the `for`
+change for (i = 0; i < 64; i++) {
+to i = 0;\n    for (; i < 64; i++) {
+
+case two ifs where the original has &&
+file tsk/tsk.c
+note structure `&&` with the `if` around it
+change if (tsk_buf[i].func && tsk_buf[i].type == type) {
+to if (tsk_buf[i].func) {\n            if (tsk_buf[i].type == type) {
+change             num++;\n        }\n
+to             num++;\n        }\n        }\n
+
+case value in the declaration, not below it
+file tsk/tsk.c
+note structure the first declaration has no value
+change int num;
+to int num = 0;
+change     num = 0;\n    for
+to     for
+
+case for (;;) where the original has while (1)
+file kanji/prtkanji.c
+note structure `while (1)`
+change while (1)
+to for (;;)
+
+case value for a global that had none
+file utl/utl.c
+note VALUE utl/utl.c utl_dmy_file_num: has no initial value in the original, not even 0
+change int utl_dmy_file_num;
+to int utl_dmy_file_num = 0;
+
+case value for a global that had none, behind the last function
+file utl/utl.c
+note VALUE utl/utl.c utl_dmy_file_num: has no initial value in the original, not even 0
+change int utl_dmy_file_num;\n\n
+to 
+change     return bpp;\n}\n
+to     return bpp;\n}\n\nint utl_dmy_file_num = 0;\n
+
+case no value for a global that had 0
+file memcard/mcmain.c
+note VALUE memcard/mcmain.c Memcard_SaveLoadMode: has an initial value in the original
+change int Memcard_SaveLoadMode = 0;
+to int Memcard_SaveLoadMode;
+
+case value for a static that had none
+file cam/cam.c
+note VALUE cam/cam.c cam_num: has no initial value in the original, not even 0
+change static int cam_num;
+to static int cam_num = 0;
+
+case value for a static inside a function that had none
+file game/game_lcl.c
+note VALUE game/game_lcl.c str in game_MakeIcon(): has no initial value in the original, not even 0
+change static char str[256];
+to static char str[256] = "";
+
+case global with a value behind the function that it stands before
+file memcard/mcmain.c
+note ORDER memcard/mcmain.c Memcard_SaveLoadMode: in the original it stands before _MCerror()
+change int Memcard_SaveLoadMode = 0;\n\n
+to 
+change , msg);\n}\n
+to , msg);\n}\n\nint Memcard_SaveLoadMode = 0;\n
+
+case two statics without a value in the wrong order
+file cam/cam.c
+note ORDER cam/cam.c cam_num: in the original it stands behind cam_rw_ary
+change static RwCamera *cam_rw_ary[256];\nstatic int cam_num;\n
+to static int cam_num;\nstatic RwCamera *cam_rw_ary[256];\n
+
+case text of code that can't be reached and that the original doesn't have
+file ai/ai_rn.c
+gate CONSTANTS ai/ai_rn.c "never %d\n"
+change         return 0;\n    }\n}\n
+to         return 0;\n    }\n\n    printf("never %d\\n", 1);\n}\n

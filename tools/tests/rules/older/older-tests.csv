@@ -1,0 +1,6 @@
+function,what,condition,line2001,weaker
+UTL_ChangeTexPtr,if,!new_tex,1755,
+UTL_ReleasePreLoadTexOne,if,utl_tex[i]->refCount >= 2,1271,
+game_CheckGood,if,index <= 0,1998,
+game_AnmCheckCrash,if,index <= 0,2054,
+game_ManipulateDbgLight,return,,3730,
